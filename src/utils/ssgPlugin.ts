@@ -1,0 +1,232 @@
+import type { Plugin } from "vite";
+import { resolve, join } from "path";
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "fs";
+import fm from "front-matter";
+
+// ─── Types ────────────────────────────────────────────────────────────────
+interface Post {
+  slug: string;
+  frontmatter: {
+    title: string;
+    date: string;
+    tags?: string[];
+    description?: string;
+    author?: string;
+    draft?: boolean;
+  };
+  excerpt: string;
+}
+
+// ─── Load posts from disk ─────────────────────────────────────────────────
+function loadPostsFromDisk(pagesDir: string): Post[] {
+  const posts: Post[] = [];
+  try {
+    const files = readdirSync(pagesDir).filter((f) => f.endsWith(".md"));
+    for (const file of files) {
+      const raw = readFileSync(resolve(pagesDir, file), "utf-8");
+      const { attributes, body } = fm<{
+        title?: string; date?: string | Date; tags?: string[];
+        description?: string; author?: string; draft?: boolean;
+      }>(raw);
+      if (attributes.draft) continue;
+      const plain = body.replace(/^#+\s.*/gm, "").replace(/[*_`~[\]()>#\-!]/g, "").replace(/\n+/g, " ").trim();
+      const excerpt = plain.length > 160 ? plain.slice(0, 160).trimEnd() + "…" : plain;
+      const rawDate = attributes.date;
+      const date = !rawDate ? new Date().toISOString().slice(0, 10)
+        : rawDate instanceof Date ? rawDate.toISOString().slice(0, 10) : rawDate;
+      posts.push({
+        slug: file.replace(/\.md$/, ""),
+        frontmatter: {
+          title: attributes.title ?? "Untitled",
+          date,
+          tags: attributes.tags ?? [],
+          description: attributes.description ?? "",
+          author: attributes.author ?? "Anonymous",
+          draft: attributes.draft ?? false,
+        },
+        excerpt,
+      });
+    }
+  } catch { /* no posts yet */ }
+  return posts.sort((a, b) => new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime());
+}
+
+// ─── RSS ──────────────────────────────────────────────────────────────────
+function escXml(s: string) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function buildRSS(posts: Post[], siteUrl: string, siteTitle: string, siteDesc: string): string {
+  const items = posts.slice(0, 20).map((p) => {
+    const url = `${siteUrl}/blog/${p.slug}`;
+    const tags = (p.frontmatter.tags ?? []).map((t) => `<category>${escXml(t)}</category>`).join("\n");
+    return `<item>
+      <title>${escXml(p.frontmatter.title)}</title>
+      <link>${url}</link>
+      <guid isPermaLink="true">${url}</guid>
+      <description>${escXml(p.frontmatter.description || p.excerpt)}</description>
+      <pubDate>${new Date(p.frontmatter.date).toUTCString()}</pubDate>
+      ${tags}
+    </item>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${escXml(siteTitle)}</title>
+    <link>${siteUrl}</link>
+    <description>${escXml(siteDesc)}</description>
+    <language>en-US</language>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml"/>
+    ${items.join("\n    ")}
+  </channel>
+</rss>`;
+}
+
+// ─── Sitemap ──────────────────────────────────────────────────────────────
+function buildSitemap(posts: Post[], siteUrl: string): string {
+  const today = new Date().toISOString().slice(0, 10);
+  const staticRoutes = ["", "/blog", "/tags", "/about"];
+  const urls = [
+    ...staticRoutes.map((r) => ({ path: r, date: today, priority: r === "" ? "1.0" : "0.6" })),
+    ...posts.map((p) => ({ path: `/blog/${p.slug}`, date: p.frontmatter.date, priority: "0.8" })),
+  ].map(({ path, date, priority }) =>
+    `  <url>\n    <loc>${siteUrl}${path}</loc>\n    <lastmod>${date}</lastmod>\n    <priority>${priority}</priority>\n  </url>`
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
+}
+
+// ─── OG SVG builder ───────────────────────────────────────────────────────
+const M = {
+  base:"#1e1e2e", mantle:"#181825", surface0:"#313244", surface1:"#45475a",
+  text:"#cdd6f4", subtext0:"#a6adc8", overlay1:"#7f849c",
+  blue:"#89b4fa", mauve:"#cba6f7", sapphire:"#74c7ec",
+};
+
+function esc(s: string) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function wrap(text: string, max: number): string[] {
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let cur = "";
+  for (const w of words) {
+    const candidate = cur ? cur + " " + w : w;
+    if (candidate.length > max) { if (cur) lines.push(cur); cur = w; }
+    else cur = candidate;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function fmtDate(d: string) {
+  return new Date(d).toLocaleDateString("en-US", { year:"numeric", month:"long", day:"numeric" });
+}
+
+function buildOGSvg(post: Post): string {
+  const W = 1200, H = 630;
+  const { title, description = "", tags = [], date, author = "" } = post.frontmatter;
+  const titleLines = wrap(title, 32);
+  const descLines  = wrap(description, 56);
+  const fs   = titleLines.length > 2 ? 50 : 64;
+  const lineH = fs * 1.3;
+  const titleY = 210;
+  const descY  = titleY + titleLines.length * lineH + 40;
+
+  let tx = 80;
+  const tagEls = tags.slice(0, 5).map((tag) => {
+    const tw = tag.length * 10.5 + 36;
+    const el = `<rect x="${tx}" y="${H-110}" width="${tw}" height="36" rx="6" fill="${M.surface0}" stroke="${M.surface1}" stroke-width="1"/>
+    <text x="${tx+18}" y="${H-86}" font-family="monospace" font-size="14" fill="${M.mauve}" font-weight="500">${esc(tag)}</text>`;
+    tx += tw + 10;
+    return el;
+  });
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${M.base}"/>
+      <stop offset="100%" stop-color="${M.mantle}"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="88%" cy="15%" r="50%">
+      <stop offset="0%" stop-color="${M.blue}" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="${M.base}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="10%" cy="90%" r="40%">
+      <stop offset="0%" stop-color="${M.mauve}" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="${M.base}" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0L0 0 0 60" fill="none" stroke="${M.surface0}" stroke-width="0.6" opacity="0.7"/>
+    </pattern>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#bg)"/>
+  <rect width="${W}" height="${H}" fill="url(#grid)"/>
+  <rect width="${W}" height="${H}" fill="url(#glow)"/>
+  <rect width="${W}" height="${H}" fill="url(#glow2)"/>
+  <rect x="0" y="0" width="6" height="${H}" fill="${M.blue}"/>
+  <circle cx="${W-90}"  cy="75"  r="55" fill="${M.mauve}"    opacity="0.07"/>
+  <circle cx="${W-55}"  cy="145" r="85" fill="${M.sapphire}" opacity="0.05"/>
+  <circle cx="${W-155}" cy="45"  r="28" fill="${M.blue}"     opacity="0.09"/>
+  <line x1="80" y1="100" x2="${W-80}" y2="100" stroke="${M.surface1}" stroke-width="1"/>
+  <text x="80" y="72" font-family="monospace" font-size="18" font-weight="600" fill="${M.blue}" letter-spacing="2">&#x2726; devlog</text>
+  ${titleLines.map((l, i) => `<text x="80" y="${titleY + i * lineH}" font-family="monospace" font-size="${fs}" font-weight="700" fill="${M.text}" letter-spacing="-2">${esc(l)}</text>`).join("\n  ")}
+  ${descLines.slice(0,3).map((l, i) => `<text x="80" y="${descY + i * 33}" font-family="sans-serif" font-size="22" fill="${M.subtext0}">${esc(l)}</text>`).join("\n  ")}
+  ${tagEls.join("\n  ")}
+  <line x1="80" y1="${H-56}" x2="${W-80}" y2="${H-56}" stroke="${M.surface1}" stroke-width="1"/>
+  <text x="80" y="${H-24}" font-family="sans-serif" font-size="17" fill="${M.overlay1}">${esc(author)}${author ? "  &#xB7;  " : ""}${esc(fmtDate(date))}</text>
+</svg>`;
+}
+
+// ─── Plugin ───────────────────────────────────────────────────────────────
+interface Options {
+  siteUrl?: string;
+  siteTitle?: string;
+  siteDescription?: string;
+  pagesDir?: string;
+}
+
+export function ssgPlugin(options: Options = {}): Plugin {
+  const {
+    siteUrl = "https://yoursite.com",
+    siteTitle = "devlog",
+    siteDescription = "Writing about code, craft & things I'm learning.",
+    pagesDir = resolve(process.cwd(), "pages/blog"),
+  } = options;
+
+  const publicDir = resolve(process.cwd(), "public");
+
+  return {
+    name: "vite-plugin-ssg",
+    apply: "build",
+
+    buildStart() {
+      const posts = loadPostsFromDisk(pagesDir);
+
+      // RSS + sitemap → public/ (served as static files by Vite in dev + preview)
+      writeFileSync(join(publicDir, "rss.xml"),     buildRSS(posts, siteUrl, siteTitle, siteDescription));
+      writeFileSync(join(publicDir, "sitemap.xml"), buildSitemap(posts, siteUrl));
+      console.log(`\n✦ SSG: wrote rss.xml + sitemap.xml for ${posts.length} posts`);
+
+      // OG images as SVG → public/og/  (no binary renderer, works on all platforms)
+      const ogDir = join(publicDir, "og");
+      mkdirSync(ogDir, { recursive: true });
+
+      const allPosts: Post[] = [
+        {
+          slug: "home",
+          frontmatter: { title: siteTitle, description: siteDescription, tags: [], date: new Date().toISOString().slice(0,10), author: "" },
+          excerpt: "",
+        },
+        ...posts,
+      ];
+
+      for (const post of allPosts) {
+        writeFileSync(join(ogDir, `${post.slug}.svg`), buildOGSvg(post));
+      }
+
+      console.log(`✦ OG:  wrote ${allPosts.length} SVG images to public/og/`);
+    },
+  };
+}
