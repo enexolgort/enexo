@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./hooks/useTheme";
 import { Navbar } from "./components/Navbar";
+import { BackToTop } from "./components/BackToTop";
 import HomePage from "./pages/Home";
 import BlogPage from "./pages/Blog";
 import PostPage from "./pages/Post";
@@ -34,6 +35,7 @@ function AppInner() {
           </Routes>
         </div>
       )}
+      {!isHome && <BackToTop />}
     </>
   );
 }

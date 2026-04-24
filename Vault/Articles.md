@@ -14,7 +14,7 @@ Need rewrite and verification
 
 ### TUI are not dead
 
-Presenting the dashboard, why i use inkJS for my apps.
+Presenting the dashboard, and why i use inkJS for my apps.
 
 ### Windows 11 personnalisation
 
@@ -24,7 +24,8 @@ Custom task bar
 
 ### Underground culture
 
-Need finishing.
+Re readen, small note between `* *` that need to be adjusted.
+2 sections need to be written.
 
 ### DSBM : a purgatory for the soul
 
