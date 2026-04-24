@@ -3,6 +3,7 @@ import { getPostBySlug, extractToc, formatDate } from "../utils/posts";
 import { MarkdownRenderer } from "../components/MarkdownRenderer";
 import { TableOfContents } from "../components/TableOfContents";
 import { ReadingProgress } from "../components/ReadingProgress";
+// import { StarButton } from "../components/StarButton";
 import { getAllPosts } from "../utils/posts";
 import { useMeta } from "../hooks/useMeta";
 
@@ -22,11 +23,12 @@ export default function PostPage() {
   const { frontmatter, content, readingTime } = post;
   const toc = extractToc(content);
 
-  // Adjacent posts
+  // Adjacent posts — same category only
   const allPosts = getAllPosts();
-  const idx = allPosts.findIndex((p) => p.slug === slug);
-  const prev = idx < allPosts.length - 1 ? allPosts[idx + 1] : null;
-  const next = idx > 0 ? allPosts[idx - 1] : null;
+  const sameCat = allPosts.filter((p) => p.frontmatter.category === post.frontmatter.category);
+  const idx = sameCat.findIndex((p) => p.slug === slug);
+  const prev = idx < sameCat.length - 1 ? sameCat[idx + 1] : null;
+  const next = idx > 0 ? sameCat[idx - 1] : null;
 
   return (
     <>
@@ -61,6 +63,8 @@ export default function PostPage() {
           </header>
 
           <MarkdownRenderer content={content} />
+
+          {/* <StarButton slug={post.slug} /> */}
 
           {(prev || next) && (
             <nav className="post-nav">

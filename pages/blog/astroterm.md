@@ -2,6 +2,7 @@
 title: "Astroterm: a planetarium for your terminal"
 date: 2026-04-24
 tags: [cli, tools, astronomy]
+category: tech
 description: "Astroterm renders real-time star maps, planets, constellations and moon phases right in your terminal. No telescope, no GUI, no internet connection required."
 author: Enexo
 ---

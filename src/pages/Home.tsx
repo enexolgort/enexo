@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getAllPosts } from "../utils/posts";
+import { getPostsByCategory } from "../utils/posts";
 import { useMeta } from "../hooks/useMeta";
 
 export default function HomePage() {
   useMeta({ ogSlug: "home" });
 
   const [slid, setSlid] = useState(true);
-  const recentPosts = getAllPosts().slice(0, 3);
+  const [activeCategory, setActiveCategory] = useState<"tech" | "hidden-worlds">("tech");
   const navigate = useNavigate();
+
+  const posts = getPostsByCategory(activeCategory).slice(0, 3);
 
   return (
     <div className="hp-root">
@@ -21,15 +23,27 @@ export default function HomePage() {
           <button className="hp-cross" aria-label="Close" onClick={() => setSlid(true)} />
 
           <div className="hp-panel-inner">
+            {/* Category tabs */}
+            <div className="hp-category-tabs">
+              <button
+                className={`hp-category-tab ${activeCategory === "tech" ? "hp-category-tab--active" : ""}`}
+                onClick={() => setActiveCategory("tech")}
+              >Tech</button>
+              <button
+                className={`hp-category-tab ${activeCategory === "hidden-worlds" ? "hp-category-tab--active" : ""}`}
+                onClick={() => setActiveCategory("hidden-worlds")}
+              >Hidden Worlds</button>
+            </div>
+
             <h2 className="hp-panel-title">Recent posts</h2>
 
-            {recentPosts.length === 0 ? (
+            {posts.length === 0 ? (
               <p className="hp-empty">
-                No posts yet — add <code>.md</code> files to <code>pages/blog/</code>.
+                No posts yet — add <code>.md</code> files with <code>category: {activeCategory}</code>.
               </p>
             ) : (
               <ul className="hp-post-list">
-                {recentPosts.map((post) => (
+                {posts.map((post) => (
                   <li key={post.slug} className="hp-post-item">
                     <Link to={`/blog/${post.slug}`} className="hp-post-link">
                       <span className="hp-post-title">{post.frontmatter.title}</span>
@@ -44,8 +58,8 @@ export default function HomePage() {
               </ul>
             )}
 
-            <button className="hp-all-btn" onClick={() => navigate("/blog")}>
-              <span className="hp-all-label">All posts</span>
+            <button className="hp-all-btn" onClick={() => navigate(`/${activeCategory}`)}>
+              <span className="hp-all-label">All {activeCategory === "tech" ? "Tech" : "Hidden Worlds"}</span>
               <span className="hp-chevron-circle">›</span>
             </button>
           </div>
@@ -54,7 +68,6 @@ export default function HomePage() {
         {/* RIGHT PANEL */}
         <div className="hp-panel hp-panel--right">
           <div className="hp-panel-inner">
-
             <h1 className="hp-hero-title">Welcome<br />to my mind</h1>
             <p className="hp-hero-sub">
               Writing about code, craft &amp; things I'm learning — React, TypeScript, CSS,
@@ -73,7 +86,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Social links — bottom right */}
           <div className="hp-social">
             <ul>
               <li><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></li>

@@ -64,6 +64,7 @@ export function getAllPosts(): Post[] {
         title: attributes.title ?? "Untitled",
         date: normalizeDate(attributes.date),
         tags: attributes.tags ?? [],
+        category: attributes.category ?? "tech",
         description: attributes.description ?? "",
         author: attributes.author ?? "Anonymous",
         draft: attributes.draft ?? false,
@@ -85,17 +86,25 @@ export function getPostBySlug(slug: string): Post | undefined {
   return getAllPosts().find((p) => p.slug === slug);
 }
 
-export function getAllTags(): string[] {
+export function getPostsByCategory(category: string): Post[] {
+  return getAllPosts().filter((p) => p.frontmatter.category === category);
+}
+
+export function getAllTags(category?: string): string[] {
+  const posts = category ? getPostsByCategory(category) : getAllPosts();
   const tagSet = new Set<string>();
-  getAllPosts().forEach((p) => p.frontmatter.tags?.forEach((t) => tagSet.add(t)));
+  posts.forEach((p) => p.frontmatter.tags?.forEach((t) => tagSet.add(t)));
   return Array.from(tagSet).sort();
 }
 
 export function extractToc(content: string): TocItem[] {
+  // Strip fenced code blocks (``` or ~~~) before scanning for headings
+  const stripped = content.replace(/^(`{3,}|~{3,})[\s\S]*?\1\s*$/gm, "");
+
   const headingRe = /^(#{1,4})\s+(.+)$/gm;
   const items: TocItem[] = [];
   let match;
-  while ((match = headingRe.exec(content)) !== null) {
+  while ((match = headingRe.exec(stripped)) !== null) {
     const level = match[1].length;
     const text = match[2].replace(/[*_`]/g, "");
     const id = text

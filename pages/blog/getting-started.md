@@ -2,6 +2,7 @@
 title: Getting Started with This Blog
 date: 2026-04-21
 tags: [meta, web]
+category: tech
 description: How I built this static blog with React, TypeScript and plain Markdown files.
 author: Enexo
 ---

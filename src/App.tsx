@@ -24,7 +24,8 @@ function AppInner() {
       ) : (
         <div className="page-wrapper">
           <Routes>
-            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/tech" element={<BlogPage category="tech" />} />
+            <Route path="/hidden-worlds" element={<BlogPage category="hidden-worlds" />} />
             <Route path="/blog/:slug" element={<PostPage />} />
             <Route path="/tags" element={<TagsIndexPage />} />
             <Route path="/tags/:tag" element={<TagPage />} />

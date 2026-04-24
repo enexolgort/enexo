@@ -2,6 +2,7 @@
 title: "wttr.in: curl the weather like a hacker"
 date: 2026-04-24
 tags: [cli, tools, api]
+category: tech
 description: "wttr.in is a console-oriented weather service you can hit with curl, embed in scripts, or use as a live image in any webpage. Here's everything it can do."
 author: Enexo
 ---

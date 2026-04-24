@@ -3,11 +3,11 @@ title: About
 description: A bit about who I am and how this blog works.
 ---
 
-## Hey, I'm Enexo.
+## Hey, I'm Enexo
 
-I'm a developer who writes about the web, open source, and whatever I'm tinkering with at the moment (and some rambling). This blog is my digital garden — unfinished, evolving, and honest.
+I'm a developer who writes about the web, open source, and whatever I'm tinkering with at the moment. This blog is my digital garden — unfinished, evolving, and honest.
 
-I spend most of my time working with TypeScript, React. I care a lot about developer experience, clean APIs, and software that gets out of your way.
+I will also write articles about random stuff i'm passionate about.
 
 ## This site
 

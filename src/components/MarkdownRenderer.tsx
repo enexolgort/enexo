@@ -4,6 +4,7 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import type { Components } from "react-markdown";
+import remarkStripNotes from "../utils/remarkStripNotes";
 
 interface MarkdownRendererProps {
   content: string;
@@ -22,13 +23,20 @@ const components: Components = {
       </a>
     );
   },
+  table({ children, ...props }) {
+    return (
+      <div className="table-wrapper">
+        <table {...props}>{children}</table>
+      </div>
+    );
+  },
 };
 
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   return (
     <div className="markdown-body">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkStripNotes]}
         rehypePlugins={[
           rehypeSlug,
           [rehypeAutolinkHeadings, { behavior: "wrap" }],

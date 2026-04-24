@@ -1,17 +1,35 @@
 import { useEffect, useState } from "react";
-import { getAllPosts, getAllTags } from "../utils/posts";
+import { getPostsByCategory, getAllPosts, getAllTags } from "../utils/posts";
 import { PostCard } from "../components/PostCard";
 import { Pagination } from "../components/Pagination";
 import { useSearch } from "../hooks/useSearch";
 import { usePagination } from "../hooks/usePagination";
 import { useMeta } from "../hooks/useMeta";
+import type { Category } from "../types";
 
 const PAGE_SIZE = 6;
 
-export default function BlogPage() {
-  useMeta({ title: "Blog", description: "All posts — code, CSS, and things I'm figuring out." });
-  const allPosts = getAllPosts();
-  const tags = getAllTags();
+const CATEGORY_META: Record<Category, { title: string; description: string }> = {
+  "tech": {
+    title: "Tech",
+    description: "Code, tools, TypeScript, CSS and things I'm building.",
+  },
+  "hidden-worlds": {
+    title: "Hidden Worlds",
+    description: "Explorations beyond the screen — astronomy, nature, curiosity.",
+  },
+};
+
+interface BlogPageProps {
+  category?: Category;
+}
+
+export default function BlogPage({ category }: BlogPageProps) {
+  const meta = category ? CATEGORY_META[category] : { title: "All posts", description: "Everything I've written." };
+  useMeta({ title: meta.title, description: meta.description });
+
+  const allPosts = category ? getPostsByCategory(category) : getAllPosts();
+  const tags = getAllTags(category);
   const [activeTag, setActiveTag] = useState<string | null>(null);
 
   const tagFiltered = activeTag
@@ -26,7 +44,7 @@ export default function BlogPage() {
   return (
     <main className="blog-page">
       <div className="blog-header">
-        <h1 className="page-title">All posts</h1>
+        <h1 className="page-title">{meta.title}</h1>
         <p className="page-subtitle">
           {results.length} article{results.length !== 1 ? "s" : ""}
           {query && ` matching "${query}"`}
@@ -69,7 +87,10 @@ export default function BlogPage() {
         </>
       ) : (
         <div className="empty-state">
-          {query ? <p>No posts match <strong>"{query}"</strong>.</p> : <p>No posts yet — add <code>.md</code> files to <code>pages/blog/</code>.</p>}
+          {query
+            ? <p>No posts match <strong>"{query}"</strong>.</p>
+            : <p>No posts yet — add <code>.md</code> files with <code>category: {category ?? "tech"}</code> to get started.</p>
+          }
         </div>
       )}
     </main>

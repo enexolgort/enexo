@@ -3,10 +3,11 @@ import { Link, useLocation } from "react-router-dom";
 import { useTheme } from "../hooks/useTheme";
 
 const NAV_ITEMS = [
-  { n: "01.", label: "Home",  to: "/" },
-  { n: "02.", label: "Blog",  to: "/blog" },
-  { n: "03.", label: "Tags",  to: "/tags" },
-  { n: "04.", label: "About", to: "/about" },
+  { n: "01.", label: "Home",          to: "/" },
+  { n: "02.", label: "Tech",          to: "/tech" },
+  { n: "03.", label: "Hidden Worlds", to: "/hidden-worlds" },
+  { n: "04.", label: "Tags",          to: "/tags" },
+  { n: "05.", label: "About",         to: "/about" },
 ];
 
 export function Navbar() {
@@ -39,7 +40,7 @@ export function Navbar() {
         <div className="navbar-inner">
           <Link to="/" className="navbar-logo">
             <span className="logo-mark">✦</span>
-            <span className="logo-text">Enexo.dev</span>
+            <span className="logo-text">Enexo</span>
           </Link>
 
           <div className="navbar-right">

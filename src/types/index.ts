@@ -1,7 +1,10 @@
+export type Category = "tech" | "hidden-worlds";
+
 export interface PostFrontmatter {
   title: string;
   date: string;
   tags?: string[];
+  category?: Category;
   description?: string;
   author?: string;
   draft?: boolean;

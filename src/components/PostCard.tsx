@@ -6,12 +6,21 @@ interface PostCardProps {
   post: Post;
 }
 
+const CATEGORY_LABEL: Record<string, string> = {
+  "tech": "Tech",
+  "hidden-worlds": "Hidden Worlds",
+};
+
 export function PostCard({ post }: PostCardProps) {
   const { slug, frontmatter, excerpt, readingTime } = post;
+  const category = frontmatter.category ?? "tech";
 
   return (
     <article className="post-card">
       <div className="post-card-meta">
+        <span className={`post-card-category post-card-category--${category}`}>
+          {CATEGORY_LABEL[category] ?? category}
+        </span>
         <time className="post-date">{formatDate(frontmatter.date)}</time>
         <span className="post-reading-time">{readingTime} min read</span>
       </div>

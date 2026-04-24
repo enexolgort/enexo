@@ -2,6 +2,7 @@
 title: "Claude code - A crash test"
 date: 2026-04-10
 tags: [AI]
+category: tech
 description: "What I learned from building a web app with Claude"
 author: Enexo
 ---
