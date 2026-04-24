@@ -33,10 +33,6 @@ wttr.in also serves this as a PNG image — handy for embedding in READMEs or bl
 
 ![Paris weather report](https://wttr.in/Paris.png)
 
-And Tokyo for comparison:
-
-![Tokyo weather report](https://wttr.in/Tokyo.png)
-
 ## One-line output for status bars
 
 If you use tmux, i3status, waybar, or any shell prompt that shows weather, wttr.in has compact single-line formats designed exactly for that.

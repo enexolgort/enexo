@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     ssgPlugin({
       siteUrl: "https://yoursite.com",
-      siteTitle: "devlog",
+      siteTitle: "Enexo.dev",
       siteDescription: "Writing about code, craft & things I'm learning.",
     }),
   ],

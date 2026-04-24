@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./hooks/useTheme";
 import { Navbar } from "./components/Navbar";
 import HomePage from "./pages/Home";
@@ -10,14 +10,20 @@ import NotFoundPage from "./pages/NotFound";
 import "./index.css";
 import "highlight.js/styles/github-dark.css";
 
-export default function App() {
+function AppInner() {
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
+
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <Navbar />
+    <>
+      <Navbar />
+      {isHome ? (
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+        </Routes>
+      ) : (
         <div className="page-wrapper">
           <Routes>
-            <Route path="/" element={<HomePage />} />
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<PostPage />} />
             <Route path="/tags" element={<TagsIndexPage />} />
@@ -26,6 +32,16 @@ export default function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </div>
+      )}
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <BrowserRouter>
+        <AppInner />
       </BrowserRouter>
     </ThemeProvider>
   );

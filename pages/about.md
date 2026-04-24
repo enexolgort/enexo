@@ -5,13 +5,13 @@ description: A bit about who I am and how this blog works.
 
 ## Hey, I'm Enexo.
 
-I'm a developer who writes about the web, open source, and whatever I'm tinkering with at the moment. This blog is my digital garden — unfinished, evolving, and honest.
+I'm a developer who writes about the web, open source, and whatever I'm tinkering with at the moment (and some rambling). This blog is my digital garden — unfinished, evolving, and honest.
 
 I spend most of my time working with TypeScript, React. I care a lot about developer experience, clean APIs, and software that gets out of your way.
 
 ## This site
 
-Built with React, TypeScript, and plain Markdown files. No database, no CMS, no login — just a folder of `.md` files that Vite turns into a fast static site.
+Built with React, TypeScript, and plain Markdown files. No database, no CMS, no login, no headache — just a folder of `.md` files that Vite turns into a fast static site.
 
 The stack:
 
@@ -28,7 +28,6 @@ Everything is file-based. A new post is a new `.md` file. That's it.
 Mostly things I'm figuring out as I go:
 
 - **TypeScript** patterns and tricks that have saved me time
-- **CSS** — underrated features, theming, layout
 - **Developer tooling** — build systems, editors, workflows
 - **Open source** — things I've built or contributed to
 

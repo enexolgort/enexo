@@ -440,3 +440,465 @@ img { max-width: 100%; display: block; }
   margin-bottom: 2rem;
   line-height: 1.65;
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   HOME PAGE — Bledon-inspired full-viewport two-panel slider
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Lock body scroll on home */
+body:has(.hp-root) {
+  overflow: hidden;
+}
+
+.hp-root {
+  position: fixed;
+  inset: 0;
+}
+
+/* ── Full-viewport wallpaper ── */
+.hp-wallpaper {
+  position: absolute;
+  inset: 0;
+  background-image: url("./pages/Images/Home/NymphWall.png");
+  background-size: cover;
+  background-position: center;
+}
+
+/* ── The slider container ──────────────────────────────────────────────
+   90vw wide, max 1200px, 100vh tall, blurred glass
+   Two 50% panels side by side inside it.
+   Default state (.hp-slider--slid): translateX(-50%) so only right panel shows.
+   Open state: translateX(0) so left panel slides in from left.
+   ── */
+.hp-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 90vw;
+  max-width: 1200px;
+  height: 100vh;
+  display: flex;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.5s ease-in-out;
+}
+
+.hp-slider--slid {
+  transform: translateX(-50%);
+}
+
+/* ── Each panel is 50% of the slider ── */
+.hp-panel {
+  width: 50%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.hp-panel-inner {
+  margin-left: 5%;
+  width: 90%;
+}
+
+/* ── Left panel (posts) ── */
+.hp-panel--left {
+  align-items: flex-start;
+  padding-top: calc(var(--nav-h) + 2rem);
+}
+
+/* ── Right panel (hero) ── */
+.hp-panel--right {
+  /* no extra styles needed */
+}
+
+/* ── Cross / close button ── */
+.hp-cross {
+  position: absolute;
+  top: calc(var(--nav-h) + 1rem);
+  right: 5%;
+  left: auto;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.3s ease-in-out;
+}
+
+.hp-cross::before,
+.hp-cross::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 4px;
+  height: 33px;
+  width: 2px;
+  background: rgba(255,255,255,0.5);
+  transition: background 0.3s ease-in-out;
+}
+
+.hp-cross::before { transform: rotate(45deg); }
+.hp-cross::after  { transform: rotate(-45deg); }
+
+.hp-cross:hover { transform: rotate(45deg); }
+.hp-cross:hover::before,
+.hp-cross:hover::after { background: #7c61af; }
+
+/* ── Eyebrow ── */
+.hp-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 18px;
+}
+
+/* ── Left panel title ── */
+.hp-panel-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+/* ── Post list ── */
+.hp-post-list {
+  list-style: none;
+  margin-bottom: 2.5rem;
+}
+
+.hp-post-item {
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.hp-post-item:first-child {
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.hp-post-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem 0.25rem;
+  text-decoration: none;
+  transition: padding-left 0.2s;
+}
+.hp-post-link:hover { padding-left: 0.75rem; }
+
+.hp-post-title {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: rgba(255,255,255,0.9);
+  transition: color 0.2s;
+}
+.hp-post-link:hover .hp-post-title { color: #b48bfa; }
+
+.hp-post-tags {
+  display: flex;
+  gap: 0.4rem;
+}
+.hp-post-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #7c61af;
+  background: rgba(124,97,175,0.15);
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+}
+
+/* ── Empty state ── */
+.hp-empty {
+  color: rgba(255,255,255,0.4);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+.hp-empty code {
+  font-family: var(--font-mono);
+  background: rgba(255,255,255,0.08);
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+}
+
+/* ── "All posts" button (left panel) ── */
+.hp-all-btn {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin-top: 1.5rem;
+}
+
+.hp-all-label {
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #fff;
+  line-height: 50px;
+}
+
+/* ── Chevron circle (shared by both CTA buttons) ── */
+.hp-chevron-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid #7c61af;
+  color: #7c61af;
+  font-size: 2rem;
+  line-height: 1;
+  position: relative;
+  overflow: hidden;
+  transition: color 0.3s ease-in-out;
+}
+
+.hp-chevron-circle::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: #7b48b7;
+  transform: scale(0);
+  transition: transform 0.3s ease-in-out;
+  z-index: -1;
+}
+
+.hp-all-btn:hover .hp-chevron-circle,
+.hp-cta-holder:hover .hp-chevron-circle {
+  color: #fff;
+}
+
+.hp-all-btn:hover .hp-chevron-circle::after,
+.hp-cta-holder:hover .hp-chevron-circle::after {
+  transform: scale(1);
+}
+
+/* ── Hero title (right panel) ── */
+.hp-hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 5.8vw, 5.8rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.1rem;
+  line-height: 1.1;
+  color: #fff;
+  margin-bottom: 1.5rem;
+  max-width: 40rem;
+}
+
+/* ── Hero subtitle ── */
+.hp-hero-sub {
+  color: rgba(255,255,255,0.7);
+  font-family: var(--font-sans);
+  font-size: 1.4rem;
+  font-weight: 300;
+  margin-top: 1.5rem;
+  padding-left: 2px;
+  max-width: 440px;
+  line-height: 1.6;
+}
+
+/* ── CTA holder ── */
+.hp-cta-holder {
+  padding-top: 8%;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.hp-cta-holder--hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hp-cta-label {
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #fff;
+  line-height: 50px;
+}
+
+/* ── Social links ── */
+.hp-social {
+  position: absolute;
+  bottom: 40px;
+  left: 5%;
+}
+
+.hp-social ul {
+  display: flex;
+  gap: 0;
+  list-style: none;
+}
+
+.hp-social a {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgba(255,255,255,0.5);
+  text-decoration: none;
+  padding-left: 2px;
+  transition: color 0.2s;
+}
+
+.hp-social a::after {
+  content: "/";
+  margin-left: 5px;
+  margin-right: 5px;
+}
+
+.hp-social li:last-child a::after { display: none; }
+.hp-social a:hover { color: #fff; }
+
+/* ── Copyright ── */
+.hp-copyright {
+  position: absolute;
+  bottom: 40px;
+  right: 0;
+  margin-right: 5%;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgba(255,255,255,0.5);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   NAV OVERLAY — full-screen slide-out menu (Bledon style)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  backdrop-filter: blur(50px);
+  -webkit-backdrop-filter: blur(50px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  transform: translateX(100vw);
+  transition: transform 0.6s ease-in-out;
+}
+
+.nav-overlay--open {
+  transform: translateX(0);
+}
+
+.nav-overlay-list {
+  list-style: none;
+  margin-left: 5%;
+}
+
+.nav-overlay-list li {
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+
+.nav-overlay-list a {
+  text-decoration: none;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.nav-overlay-label {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #fff;
+  transition: color 0.2s;
+}
+
+.nav-overlay-num {
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: rgba(255,255,255,0.5);
+  vertical-align: top;
+  transition: color 0.2s;
+}
+
+.nav-overlay-list li:hover .nav-overlay-label,
+.nav-overlay-list li:hover .nav-overlay-num,
+.nav-overlay-list li.active .nav-overlay-label,
+.nav-overlay-list li.active .nav-overlay-num {
+  color: #7b48b7;
+}
+
+/* ── Navbar on home: transparent, white text ── */
+.navbar--home {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border-bottom: none !important;
+}
+
+.navbar--home::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: rgba(127,134,120,0.5);
+}
+
+.navbar--home .navbar-logo {
+  color: rgba(248,249,250,0.9);
+  font-size: 2rem !important;
+}
+
+.navbar--home .menu-trigger svg { fill: #fff; }
+
+/* Menu trigger button */
+.menu-trigger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  transition: transform 0.2s ease-in-out;
+  flex-shrink: 0;
+}
+
+.menu-trigger svg { fill: var(--text-muted); transition: fill 0.2s; }
+.menu-trigger:hover { transform: rotate(45deg); }
+.menu-trigger:hover svg { fill: var(--accent); }
+.menu-trigger--open { transform: rotate(45deg); }
+.menu-trigger--open svg { fill: #7b48b7; }
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}

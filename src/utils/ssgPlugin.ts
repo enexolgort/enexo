@@ -170,7 +170,7 @@ function buildOGSvg(post: Post): string {
   <circle cx="${W-55}"  cy="145" r="85" fill="${M.sapphire}" opacity="0.05"/>
   <circle cx="${W-155}" cy="45"  r="28" fill="${M.blue}"     opacity="0.09"/>
   <line x1="80" y1="100" x2="${W-80}" y2="100" stroke="${M.surface1}" stroke-width="1"/>
-  <text x="80" y="72" font-family="monospace" font-size="18" font-weight="600" fill="${M.blue}" letter-spacing="2">&#x2726; devlog</text>
+  <text x="80" y="72" font-family="monospace" font-size="18" font-weight="600" fill="${M.blue}" letter-spacing="2">&#x2726; Enexo.dev</text>
   ${titleLines.map((l, i) => `<text x="80" y="${titleY + i * lineH}" font-family="monospace" font-size="${fs}" font-weight="700" fill="${M.text}" letter-spacing="-2">${esc(l)}</text>`).join("\n  ")}
   ${descLines.slice(0,3).map((l, i) => `<text x="80" y="${descY + i * 33}" font-family="sans-serif" font-size="22" fill="${M.subtext0}">${esc(l)}</text>`).join("\n  ")}
   ${tagEls.join("\n  ")}
@@ -190,7 +190,7 @@ interface Options {
 export function ssgPlugin(options: Options = {}): Plugin {
   const {
     siteUrl = "https://yoursite.com",
-    siteTitle = "devlog",
+    siteTitle = "Enexo.dev",
     siteDescription = "Writing about code, craft & things I'm learning.",
     pagesDir = resolve(process.cwd(), "pages/blog"),
   } = options;

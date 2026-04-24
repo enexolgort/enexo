@@ -9,7 +9,7 @@ interface SiteConfig {
 }
 
 export const SITE_CONFIG: SiteConfig = {
-  title: "devlog",
+  title: "Enexo.dev",
   description: "Writing about code, craft & things I'm learning.",
   siteUrl: "https://yoursite.com",
   author: "Enexo",
