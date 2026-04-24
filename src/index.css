@@ -512,7 +512,7 @@ body:has(.hp-root) {
 .hp-wallpaper {
   position: absolute;
   inset: 0;
-  background-image: url("./pages/Images/Home/NymphWall.png");
+  background-image: url("./pages/Images/Home/bg1.png");
   background-size: cover;
   background-position: center;
 }

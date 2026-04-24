@@ -17,13 +17,30 @@ interface Post {
   excerpt: string;
 }
 
+// ─── Recursively collect all .md files under a directory ─────────────────
+function collectMdFiles(dir: string): string[] {
+  const results: string[] = [];
+  try {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        results.push(...collectMdFiles(fullPath));
+      } else if (entry.name.endsWith(".md")) {
+        results.push(fullPath);
+      }
+    }
+  } catch { /* dir doesn't exist yet */ }
+  return results;
+}
+
 // ─── Load posts from disk ─────────────────────────────────────────────────
 function loadPostsFromDisk(pagesDir: string): Post[] {
   const posts: Post[] = [];
-  try {
-    const files = readdirSync(pagesDir).filter((f) => f.endsWith(".md"));
-    for (const file of files) {
-      const raw = readFileSync(resolve(pagesDir, file), "utf-8");
+  const files = collectMdFiles(pagesDir);
+
+  for (const filePath of files) {
+    try {
+      const raw = readFileSync(filePath, "utf-8");
       const { attributes, body } = fm<{
         title?: string; date?: string | Date; tags?: string[];
         description?: string; author?: string; draft?: boolean;
@@ -34,8 +51,10 @@ function loadPostsFromDisk(pagesDir: string): Post[] {
       const rawDate = attributes.date;
       const date = !rawDate ? new Date().toISOString().slice(0, 10)
         : rawDate instanceof Date ? rawDate.toISOString().slice(0, 10) : rawDate;
+      // Use only the filename as the slug (strip folder path)
+      const slug = filePath.split(/[\\/]/).pop()!.replace(/\.md$/, "");
       posts.push({
-        slug: file.replace(/\.md$/, ""),
+        slug,
         frontmatter: {
           title: attributes.title ?? "Untitled",
           date,
@@ -46,8 +65,8 @@ function loadPostsFromDisk(pagesDir: string): Post[] {
         },
         excerpt,
       });
-    }
-  } catch { /* no posts yet */ }
+    } catch { /* skip unparseable files */ }
+  }
   return posts.sort((a, b) => new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime());
 }
 
@@ -170,7 +189,7 @@ function buildOGSvg(post: Post): string {
   <circle cx="${W-55}"  cy="145" r="85" fill="${M.sapphire}" opacity="0.05"/>
   <circle cx="${W-155}" cy="45"  r="28" fill="${M.blue}"     opacity="0.09"/>
   <line x1="80" y1="100" x2="${W-80}" y2="100" stroke="${M.surface1}" stroke-width="1"/>
-  <text x="80" y="72" font-family="monospace" font-size="18" font-weight="600" fill="${M.blue}" letter-spacing="2">&#x2726; Enexo.dev</text>
+  <text x="80" y="72" font-family="monospace" font-size="18" font-weight="600" fill="${M.blue}" letter-spacing="2">&#x2726; devlog</text>
   ${titleLines.map((l, i) => `<text x="80" y="${titleY + i * lineH}" font-family="monospace" font-size="${fs}" font-weight="700" fill="${M.text}" letter-spacing="-2">${esc(l)}</text>`).join("\n  ")}
   ${descLines.slice(0,3).map((l, i) => `<text x="80" y="${descY + i * 33}" font-family="sans-serif" font-size="22" fill="${M.subtext0}">${esc(l)}</text>`).join("\n  ")}
   ${tagEls.join("\n  ")}
@@ -190,7 +209,7 @@ interface Options {
 export function ssgPlugin(options: Options = {}): Plugin {
   const {
     siteUrl = "https://yoursite.com",
-    siteTitle = "Enexo.dev",
+    siteTitle = "devlog",
     siteDescription = "Writing about code, craft & things I'm learning.",
     pagesDir = resolve(process.cwd(), "pages/blog"),
   } = options;

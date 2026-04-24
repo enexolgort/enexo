@@ -9,6 +9,8 @@ I'm a developer who writes about the web, open source, and whatever I'm tinkerin
 
 I will also write articles about random stuff i'm passionate about.
 
+I do also some random 3D rendering. Maybe I will add a portfolio later on this blog.
+
 ## This site
 
 Built with React, TypeScript, and plain Markdown files. No database, no CMS, no login, no headache — just a folder of `.md` files that Vite turns into a fast static site.

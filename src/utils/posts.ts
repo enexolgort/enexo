@@ -30,8 +30,9 @@ function extractExcerpt(content: string, maxLength = 160): string {
 }
 
 function pathToSlug(path: string): string {
+  // /pages/blog/tech/my-post.md -> my-post
   // /pages/blog/my-post.md -> my-post
-  return path.replace(/^\/pages\/blog\//, "").replace(/\.md$/, "");
+  return path.split("/").pop()!.replace(/\.md$/, "");
 }
 
 function normalizeDate(d: string | Date | undefined): string {
