@@ -3,7 +3,6 @@ import { getPostBySlug, extractToc, formatDate } from "../utils/posts";
 import { MarkdownRenderer } from "../components/MarkdownRenderer";
 import { TableOfContents } from "../components/TableOfContents";
 import { ReadingProgress } from "../components/ReadingProgress";
-// import { StarButton } from "../components/StarButton";
 import { getAllPosts } from "../utils/posts";
 import { useMeta } from "../hooks/useMeta";
 
@@ -41,7 +40,7 @@ export default function PostPage() {
         )}
 
         <main className="post-main">
-          <Link to="/blog" className="back-link">← All posts</Link>
+          <Link to={`/${frontmatter.category ?? "tech"}`} className="back-link">← All posts</Link>
 
           <header className="post-header">
             {frontmatter.tags && frontmatter.tags.length > 0 && (
@@ -62,9 +61,30 @@ export default function PostPage() {
             </div>
           </header>
 
-          <MarkdownRenderer content={content} />
+          {/* Mobile TOC — only visible below 1080px */}
+          {toc.length > 1 && (
+            <details className="mobile-toc">
+              <summary className="mobile-toc-summary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+                On this page
+              </summary>
+              <nav className="mobile-toc-nav">
+                {toc.map((item) => (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    className={`mobile-toc-link mobile-toc-level-${item.level}`}
+                  >
+                    {item.text}
+                  </a>
+                ))}
+              </nav>
+            </details>
+          )}
 
-          {/* <StarButton slug={post.slug} /> */}
+          <MarkdownRenderer content={content} />
 
           {(prev || next) && (
             <nav className="post-nav">

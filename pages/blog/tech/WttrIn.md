@@ -9,7 +9,7 @@ author: Enexo
 
 ## What is wttr.in?
 
-[wttr.in](https://wttr.in) is a weather service built for the terminal. Instead of opening a browser and clicking through a weather app, you just `curl` it. It handles tens of millions of requests daily, supports dozens of output formats, and is completely free to use.
+[wttr.in](https://wttr.in) is a weather service built for the terminal. Instead of opening a browser and clicking through a weather app, you just `curl` it. It supports dozens of output formats, and is completely free to use.
 
 The simplest possible usage:
 
@@ -25,14 +25,13 @@ The default output shows a 3-day forecast with weather icons, temperature, wind 
 
 ```bash
 curl wttr.in/Paris
-curl wttr.in/Tokyo
 curl wttr.in/~Eiffel+Tower   # ~ prefix = landmark lookup
 curl wttr.in/CDG              # IATA airport codes work too
 ```
 
 wttr.in also serves this as a PNG image — handy for embedding in READMEs or blog posts like this one. Here's Paris right now:
 
-![Paris weather report](https://wttr.in/Paris.png)
+![Paris weather report](https://wttr.in/Paris.png "https://wttr.in/Paris.png")
 
 ## One-line output for status bars
 
@@ -41,15 +40,19 @@ If you use tmux, i3status, waybar, or any shell prompt that shows weather, wttr.
 ```bash
 # Format 1: just the weather symbol and temperature
 curl "wttr.in/Paris?format=1"
-# 🌦 +12°C
+# ☁️   +22°C
+
+# Format 2: weather and wind speed
+curl "wttr.in/Paris?format=2"
+# ☁️   🌡️+22°C 🌬️↙9km/h
 
 # Format 3: city name + symbol + temp (most popular for status bars)
 curl "wttr.in/Paris?format=3"
-# Paris: 🌦 +12°C
+# paris: ☁️   +22°C
 
-# Format 4: full one-liner with wind and humidity
+# Format 4: full one-liner
 curl "wttr.in/Paris?format=4"
-# Paris: 🌦 🌡️+12°C 🌬️↙19km/h
+# paris: ☁️   🌡️+22°C 🌬️↙9km/h
 ```
 
 You can also build a **custom format** using percent-encoded tokens:
@@ -79,10 +82,6 @@ https://wttr.in/Berlin_transparency=200_m.png
 # Just today, no query string noise
 https://wttr.in/NewYork_1.png
 ```
-
-Here's what a landmark query looks like — the Eiffel Tower:
-
-![Eiffel Tower weather](https://wttr.in/~Eiffel+Tower.png)
 
 ## Moon phases
 
