@@ -235,10 +235,9 @@ Perhaps this is why the catacombs continue to fascinate. They are not just a des
 In the end, going underground is not only about discovering what lies beneath the city. It is also about encountering what lies beneath the surface of perception itself, how we see, how we remember, and how we understand our place within both space and time.
 
 ---
-
 ## Optional Additions
 
-- Personal anecdotes or fictionalized narrative passages
-- Interviews or quotes from explorers
-- Photos or illustrations (if applicable)
-- References and further reading
+- Personal anecdotes or fictionalized narrative passages * randome encounter*
+- Interviews or quotes from explorers * how pseudonym are given*
+- Photos or illustrations (if applicable) * need to add a lot of photo in this article*
+- References and further reading * need to dig this point*

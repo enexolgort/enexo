@@ -29,13 +29,13 @@ Everything is file-based. A new post is a new `.md` file. That's it.
 
 Mostly things I'm figuring out as I go:
 
-- **TypeScript** patterns and tricks that have saved me time
 - **Developer tooling** — build systems, editors, workflows
-- **Open source** — things I've built or contributed to
+- **Open source** — things I've built or are interested into
 
 And random stuff about subcultures.
 
 ## Get in touch
+
 ::note[ need to rewrite this section, make a proper github and remove twitter link, add email too ]
 
 I'm easiest to reach on [GitHub](https://github.com) or [Twitter](https://twitter.com). If something I wrote was useful or completely wrong, I'd like to know either way.

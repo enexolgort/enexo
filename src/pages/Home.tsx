@@ -70,8 +70,8 @@ export default function HomePage() {
           <div className="hp-panel-inner">
             <h1 className="hp-hero-title">Welcome<br />to my mind</h1>
             <p className="hp-hero-sub">
-              Writing about code, craft &amp; things I'm learning — React, TypeScript, CSS,
-              and whatever CLI tool caught my eye this week.
+              Hacking systems, mapping obscure territories.<br />
+              Some signals are not meant to be decoded.
             </p>
 
             <div

@@ -49,8 +49,8 @@ function loadPostsFromDisk(pagesDir: string): Post[] {
       const plain = body.replace(/^#+\s.*/gm, "").replace(/[*_`~[\]()>#\-!]/g, "").replace(/\n+/g, " ").trim();
       const excerpt = plain.length > 160 ? plain.slice(0, 160).trimEnd() + "…" : plain;
       const rawDate = attributes.date;
-      const date = !rawDate ? new Date().toISOString().slice(0, 10)
-        : rawDate instanceof Date ? rawDate.toISOString().slice(0, 10) : rawDate;
+      if (!rawDate) continue; // skip undated posts
+      const date = rawDate instanceof Date ? rawDate.toISOString().slice(0, 10) : rawDate;
       // Use only the filename as the slug (strip folder path)
       const slug = filePath.split(/[\\/]/).pop()!.replace(/\.md$/, "");
       posts.push({

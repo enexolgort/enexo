@@ -35,8 +35,8 @@ function pathToSlug(path: string): string {
   return path.split("/").pop()!.replace(/\.md$/, "");
 }
 
-function normalizeDate(d: string | Date | undefined): string {
-  if (!d) return new Date().toISOString().slice(0, 10);
+function normalizeDate(d: string | Date | undefined): string | null {
+  if (!d) return null;
   if (d instanceof Date) return d.toISOString().slice(0, 10);
   return d;
 }
@@ -59,11 +59,14 @@ export function getAllPosts(): Post[] {
 
     if (attributes.draft) continue;
 
+    const date = normalizeDate(attributes.date);
+    if (!date) continue; // skip undated posts
+
     posts.push({
       slug: pathToSlug(path),
       frontmatter: {
         title: attributes.title ?? "Untitled",
-        date: normalizeDate(attributes.date),
+        date,
         tags: attributes.tags ?? [],
         category: attributes.category ?? "tech",
         description: attributes.description ?? "",

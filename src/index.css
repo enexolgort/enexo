@@ -1,5 +1,5 @@
 /* ─── Fonts ──────────────────────────────────────────────────────────────── */
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap");
 
 /* ─── Catppuccin Latte (light) ───────────────────────────────────────────── */
 :root {
@@ -129,7 +129,7 @@ img { max-width: 100%; display: block; }
 .navbar-logo { display: flex; align-items: center; gap: 0.5rem; color: var(--text); font-family: var(--font-serif); font-size: 1.1rem; font-weight: 700; letter-spacing: -0.03em; }
 .navbar-logo:hover { color: var(--text); opacity: 0.8; }
 .logo-mark { color: var(--accent); font-size: 1rem; }
-.logo-text { font-style: normal; }
+.logo-text { font-family: "Share Tech Mono", monospace; font-style: normal; font-weight: 400; letter-spacing: 0.08em; text-transform: lowercase; }
 .navbar-links { display: flex; align-items: center; gap: 0.25rem; margin-left: auto; }
 .nav-link { color: var(--text-muted); font-size: 0.875rem; font-weight: 500; padding: 0.375rem 0.75rem; border-radius: var(--radius); transition: color 0.15s, background 0.15s; }
 .nav-link:hover, .nav-link.active { color: var(--text); background: var(--surface-raised); }
