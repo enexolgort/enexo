@@ -5,28 +5,21 @@ import { Pagination } from "../components/Pagination";
 import { useSearch } from "../hooks/useSearch";
 import { usePagination } from "../hooks/usePagination";
 import { useMeta } from "../hooks/useMeta";
-import type { Category } from "../types";
+import type { CategoryKey } from "../site.config";
+import { SITE } from "../site.config";
 
 const PAGE_SIZE = 6;
 
-const CATEGORY_META: Record<Category, { title: string; description: string }> = {
-  "tech": {
-    title: "Tech",
-    description: "Code, tools, TypeScript, CSS and things I'm building.",
-  },
-  "hidden-worlds": {
-    title: "Hidden Worlds",
-    description: "Explorations beyond the screen — astronomy, nature, curiosity.",
-  },
-};
-
 interface BlogPageProps {
-  category?: Category;
+  category?: CategoryKey;
 }
 
 export default function BlogPage({ category }: BlogPageProps) {
-  const meta = category ? CATEGORY_META[category] : { title: "All posts", description: "Everything I've written." };
-  useMeta({ title: meta.title, description: meta.description });
+  const meta = category
+    ? SITE.categories[category]
+    : { label: "All posts", description: "Everything I've written." };
+
+  useMeta({ title: meta.label, description: meta.description });
 
   const allPosts = category ? getPostsByCategory(category) : getAllPosts();
   const tags = getAllTags(category);
@@ -44,7 +37,7 @@ export default function BlogPage({ category }: BlogPageProps) {
   return (
     <main className="blog-page">
       <div className="blog-header">
-        <h1 className="page-title">{meta.title}</h1>
+        <h1 className="page-title">{meta.label}</h1>
         <p className="page-subtitle">
           {results.length} article{results.length !== 1 ? "s" : ""}
           {query && ` matching "${query}"`}

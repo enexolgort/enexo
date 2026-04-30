@@ -3,12 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { getPostsByCategory } from "../utils/posts";
 import { useMeta } from "../hooks/useMeta";
 import { SITE } from "../site.config";
+import type { CategoryKey } from "../site.config";
 
 export default function HomePage() {
   useMeta({ ogSlug: "home" });
 
   const [slid, setSlid] = useState(true);
-  const [activeCategory, setActiveCategory] = useState<"tech" | "hidden-worlds">("tech");
+  const [activeCategory, setActiveCategory] = useState<CategoryKey>("tech");
   const navigate = useNavigate();
 
   const posts = getPostsByCategory(activeCategory).slice(0, 3);
@@ -26,14 +27,13 @@ export default function HomePage() {
           <div className="hp-panel-inner">
             {/* Category tabs */}
             <div className="hp-category-tabs">
-              <button
-                className={`hp-category-tab ${activeCategory === "tech" ? "hp-category-tab--active" : ""}`}
-                onClick={() => setActiveCategory("tech")}
-              >Tech</button>
-              <button
-                className={`hp-category-tab ${activeCategory === "hidden-worlds" ? "hp-category-tab--active" : ""}`}
-                onClick={() => setActiveCategory("hidden-worlds")}
-              >Hidden Worlds</button>
+              {(Object.keys(SITE.categories) as CategoryKey[]).map((key) => (
+                <button
+                  key={key}
+                  className={`hp-category-tab ${activeCategory === key ? "hp-category-tab--active" : ""}`}
+                  onClick={() => setActiveCategory(key)}
+                >{SITE.categories[key].label}</button>
+              ))}
             </div>
 
             <h2 className="hp-panel-title">Recent posts</h2>
@@ -60,7 +60,7 @@ export default function HomePage() {
             )}
 
             <button className="hp-all-btn" onClick={() => navigate(`/${activeCategory}`)}>
-              <span className="hp-all-label">All {activeCategory === "tech" ? "Tech" : "Hidden Worlds"}</span>
+              <span className="hp-all-label">All {SITE.categories[activeCategory].label}</span>
               <span className="hp-chevron-circle">›</span>
             </button>
           </div>

@@ -513,7 +513,7 @@ body:has(.hp-root) {
 .hp-wallpaper {
   position: absolute;
   inset: 0;
-  background-image: url("./pages/Images/Home/NymphWall.png");
+  background-image: url("./images/Home/NymphWall.png");
   background-size: cover;
   background-position: center;
 }
@@ -957,75 +957,6 @@ body:has(.hp-root) {
   margin-left: auto;
 }
 
-/* ─── Star button ────────────────────────────────────────────────────────── */
-.star-block {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 3rem 0 2rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.star-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1.1rem;
-  border-radius: var(--radius);
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  color: var(--text-muted);
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.star-btn:hover:not(:disabled) {
-  border-color: var(--ctp-yellow, #f9e2af);
-  color: var(--ctp-yellow, #f9e2af);
-  background: var(--surface-raised);
-}
-
-.star-btn--starred {
-  border-color: var(--ctp-yellow, #f9e2af);
-  color: var(--ctp-yellow, #f9e2af);
-  background: var(--surface-raised);
-  cursor: default;
-}
-
-.star-btn:disabled {
-  opacity: 0.8;
-}
-
-.star-icon {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  transition: transform 0.2s;
-}
-
-.star-btn:not(.star-btn--starred):hover .star-icon {
-  transform: scale(1.2);
-}
-
-.star-btn--starred .star-icon {
-  animation: star-pop 0.3s ease-out;
-}
-
-@keyframes star-pop {
-  0%   { transform: scale(1); }
-  50%  { transform: scale(1.4); }
-  100% { transform: scale(1); }
-}
-
-.star-count {
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  color: var(--text-faint);
-}
 
 /* ─── Home page category tabs ────────────────────────────────────────────── */
 .hp-category-tabs {
@@ -1316,36 +1247,6 @@ body:has(.hp-root) {
   line-height: 1;
 }
 
-/* ─── Analytics Dashboard ────────────────────────────────────────────────── */
-.dashboard {
-  max-width: var(--max-w-wide);
-  margin: 0 auto;
-  padding-top: 3rem;
-}
-
-.dashboard-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 2.5rem;
-}
-
-.dash-refresh {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.4rem 0.85rem;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.dash-refresh:hover { color: var(--accent); border-color: var(--accent); }
 
 /* Overview stat cards */
 .dash-overview {

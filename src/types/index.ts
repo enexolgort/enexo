@@ -1,10 +1,10 @@
-export type Category = "tech" | "hidden-worlds";
+import type { CategoryKey } from "../site.config";
 
 export interface PostFrontmatter {
   title: string;
   date: string;
   tags?: string[];
-  category?: Category;
+  category?: CategoryKey;
   description?: string;
   author?: string;
   draft?: boolean;
