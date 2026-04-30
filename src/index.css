@@ -764,7 +764,7 @@ body:has(.hp-root) {
   font-weight: 300;
   margin-top: 1.5rem;
   padding-left: 2px;
-  max-width: 440px;
+  /* max-width: 440px; */
   line-height: 1.6;
 }
 
