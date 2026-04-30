@@ -1,6 +1,6 @@
 import type { Plugin } from "vite";
 import { resolve, join } from "path";
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "fs";
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from "fs";
 import fm from "front-matter";
 
 // ─── Types ────────────────────────────────────────────────────────────────
@@ -105,7 +105,7 @@ function buildRSS(posts: Post[], siteUrl: string, siteTitle: string, siteDesc: s
 // ─── Sitemap ──────────────────────────────────────────────────────────────
 function buildSitemap(posts: Post[], siteUrl: string): string {
   const today = new Date().toISOString().slice(0, 10);
-  const staticRoutes = ["", "/blog", "/tags", "/about"];
+  const staticRoutes = ["", "/tech", "/hidden-worlds", "/tags", "/about"];
   const urls = [
     ...staticRoutes.map((r) => ({ path: r, date: today, priority: r === "" ? "1.0" : "0.6" })),
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, date: p.frontmatter.date, priority: "0.8" })),
@@ -216,36 +216,58 @@ export function ssgPlugin(options: Options = {}): Plugin {
 
   const publicDir = resolve(process.cwd(), "public");
 
+  function generate() {
+    const posts = loadPostsFromDisk(pagesDir);
+    writeFileSync(join(publicDir, "rss.xml"),     buildRSS(posts, siteUrl, siteTitle, siteDescription));
+    writeFileSync(join(publicDir, "sitemap.xml"), buildSitemap(posts, siteUrl));
+
+    const ogDir = join(publicDir, "og");
+    mkdirSync(ogDir, { recursive: true });
+    const allPosts: Post[] = [
+      { slug: "home", frontmatter: { title: siteTitle, description: siteDescription, tags: [], date: new Date().toISOString().slice(0,10), author: "" }, excerpt: "" },
+      ...posts,
+    ];
+    for (const post of allPosts) {
+      writeFileSync(join(ogDir, `${post.slug}.svg`), buildOGSvg(post));
+    }
+    return posts;
+  }
+
+  function serveStatic(middlewares: { use: (fn: (req: { url?: string }, res: { setHeader: (k: string, v: string) => void; end: (d: string | Buffer) => void; statusCode?: number }, next: () => void) => void) => void }) {
+    middlewares.use((req, res, next) => {
+      const url = (req.url ?? "").split("?")[0];
+      // Only handle known static asset extensions
+      if (!/\.(xml|svg)$/.test(url)) return next();
+
+      const filePath = join(publicDir, url.replace(/^\//, ""));
+      if (!existsSync(filePath)) return next();
+
+      const ext = url.split(".").pop() as string;
+      const mime: Record<string, string> = {
+        xml: "application/xml; charset=utf-8",
+        svg: "image/svg+xml",
+      };
+      res.setHeader("Content-Type", mime[ext] ?? "application/octet-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.end(readFileSync(filePath));
+    });
+  }
+
   return {
     name: "vite-plugin-ssg",
-    apply: "build",
 
     buildStart() {
-      const posts = loadPostsFromDisk(pagesDir);
+      const posts = generate();
+      console.log(`\n✦ SSG: wrote rss.xml + sitemap.xml + OG for ${posts.length} posts`);
+    },
 
-      // RSS + sitemap → public/ (served as static files by Vite in dev + preview)
-      writeFileSync(join(publicDir, "rss.xml"),     buildRSS(posts, siteUrl, siteTitle, siteDescription));
-      writeFileSync(join(publicDir, "sitemap.xml"), buildSitemap(posts, siteUrl));
-      console.log(`\n✦ SSG: wrote rss.xml + sitemap.xml for ${posts.length} posts`);
+    configureServer(server) {
+      generate();
+      return () => serveStatic(server.middlewares);
+    },
 
-      // OG images as SVG → public/og/  (no binary renderer, works on all platforms)
-      const ogDir = join(publicDir, "og");
-      mkdirSync(ogDir, { recursive: true });
-
-      const allPosts: Post[] = [
-        {
-          slug: "home",
-          frontmatter: { title: siteTitle, description: siteDescription, tags: [], date: new Date().toISOString().slice(0,10), author: "" },
-          excerpt: "",
-        },
-        ...posts,
-      ];
-
-      for (const post of allPosts) {
-        writeFileSync(join(ogDir, `${post.slug}.svg`), buildOGSvg(post));
-      }
-
-      console.log(`✦ OG:  wrote ${allPosts.length} SVG images to public/og/`);
+    configurePreviewServer(server) {
+      return () => serveStatic(server.middlewares);
     },
   };
 }

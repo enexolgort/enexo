@@ -11,7 +11,7 @@ export default function NotFoundPage() {
         </p>
         <div className="hero-actions" style={{ justifyContent: "center" }}>
           <Link to="/" className="btn btn-primary">Go home</Link>
-          <Link to="/blog" className="btn btn-ghost">Browse posts →</Link>
+          <Link to="/tech" className="btn btn-ghost">Browse posts →</Link>
         </div>
       </div>
     </main>

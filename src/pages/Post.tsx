@@ -17,7 +17,7 @@ export default function PostPage() {
     type:        "article",
   } : {});
 
-  if (!post) return <Navigate to="/blog" replace />;
+  if (!post) return <Navigate to="/tech" replace />;
 
   const { frontmatter, content, readingTime } = post;
   const toc = extractToc(content);

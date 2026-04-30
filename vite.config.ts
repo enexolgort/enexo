@@ -7,12 +7,17 @@ export default defineConfig({
     react(),
     ssgPlugin({
       siteUrl: "https://yoursite.com",
-      siteTitle: "Enexo.dev",
+      siteTitle: "devlog",
       siteDescription: "Writing about code, craft & things I'm learning.",
     }),
   ],
   assetsInclude: ["**/*.md"],
   build: {
     outDir: "dist",
+  },
+  server: {
+    fs: {
+      strict: false,
+    },
   },
 });

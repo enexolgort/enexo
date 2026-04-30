@@ -9,10 +9,10 @@ interface SiteConfig {
 }
 
 export const SITE_CONFIG: SiteConfig = {
-  title: "Enexo.dev",
+  title: "devlog",
   description: "Writing about code, craft & things I'm learning.",
   siteUrl: "https://yoursite.com",
-  author: "Enexo",
+  author: "enexo",
   language: "en-US",
 };
 
@@ -70,7 +70,7 @@ export function generateRSSFeed(posts: Post[]): string {
 export function generateSitemap(posts: Post[]): string {
   const { siteUrl } = SITE_CONFIG;
 
-  const staticRoutes = ["", "/blog", "/tags", "/about"];
+  const staticRoutes = ["", "/tech", "/hidden-worlds", "/tags", "/about"];
   const postRoutes = posts.map((p) => `/blog/${p.slug}`);
   const allRoutes = [...staticRoutes, ...postRoutes];
 
