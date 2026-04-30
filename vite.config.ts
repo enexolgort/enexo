@@ -5,11 +5,7 @@ import { ssgPlugin } from "./src/plugins/ssgPlugin";
 export default defineConfig({
   plugins: [
     react(),
-    ssgPlugin({
-      siteUrl: "https://yoursite.com",
-      siteTitle: "devlog",
-      siteDescription: "Writing about code, craft & things I'm learning.",
-    }),
+    ssgPlugin(),
   ],
   assetsInclude: ["**/*.md"],
   build: {

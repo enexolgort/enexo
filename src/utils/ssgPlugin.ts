@@ -104,14 +104,20 @@ function buildRSS(posts: Post[], siteUrl: string, siteTitle: string, siteDesc: s
 
 // ─── Sitemap ──────────────────────────────────────────────────────────────
 function buildSitemap(posts: Post[], siteUrl: string): string {
-  const today = new Date().toISOString().slice(0, 10);
+  const today        = new Date().toISOString().slice(0, 10);
   const staticRoutes = ["", "/tech", "/hidden-worlds", "/tags", "/about"];
+
+  // Collect unique tags
+  const tags = [...new Set(posts.flatMap((p) => p.frontmatter.tags ?? []))];
+
   const urls = [
     ...staticRoutes.map((r) => ({ path: r, date: today, priority: r === "" ? "1.0" : "0.6" })),
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, date: p.frontmatter.date, priority: "0.8" })),
+    ...tags.map((t) => ({ path: `/tags/${t}`, date: today, priority: "0.5" })),
   ].map(({ path, date, priority }) =>
     `  <url>\n    <loc>${siteUrl}${path}</loc>\n    <lastmod>${date}</lastmod>\n    <priority>${priority}</priority>\n  </url>`
   );
+
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
 }
 
@@ -200,19 +206,26 @@ function buildOGSvg(post: Post): string {
 
 // ─── Plugin ───────────────────────────────────────────────────────────────
 interface Options {
-  siteUrl?: string;
-  siteTitle?: string;
-  siteDescription?: string;
   pagesDir?: string;
 }
 
 export function ssgPlugin(options: Options = {}): Plugin {
-  const {
-    siteUrl = "https://yoursite.com",
-    siteTitle = "devlog",
-    siteDescription = "Writing about code, craft & things I'm learning.",
-    pagesDir = resolve(process.cwd(), "pages/blog"),
-  } = options;
+  const pagesDir = options.pagesDir ?? resolve(process.cwd(), "pages/blog");
+
+  // Read site config at runtime so it stays in sync with src/site.config.ts
+  // We use a dynamic require-style read to avoid ESM/CJS issues in the Vite plugin context
+  let siteUrl = "https://yoursite.com";
+  let siteTitle = "devlog";
+  let siteDescription = "A blog";
+  try {
+    const raw = readFileSync(resolve(process.cwd(), "src/site.config.ts"), "utf-8");
+    const urlMatch   = raw.match(/url:\s*["']([^"']+)["']/);
+    const titleMatch = raw.match(/title:\s*["']([^"']+)["']/);
+    const descMatch  = raw.match(/description:\s*["']([^"']+)["']/);
+    if (urlMatch)   siteUrl         = urlMatch[1];
+    if (titleMatch) siteTitle       = titleMatch[1];
+    if (descMatch)  siteDescription = descMatch[1];
+  } catch { /* use defaults */ }
 
   const publicDir = resolve(process.cwd(), "public");
 

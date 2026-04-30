@@ -1,18 +1,17 @@
 import { useEffect } from "react";
-import { SITE_CONFIG } from "../utils/rss";
+import { SITE } from "../site.config";
+import { useLocation } from "react-router-dom";
 
 interface MetaOptions {
   title?: string;
   description?: string;
-  /** slug of the post, used to resolve /og/<slug>.png */
   ogSlug?: string;
-  /** full absolute og:url */
-  url?: string;
   type?: "website" | "article";
+  publishedAt?: string; // ISO date string for article:published_time
+  author?: string;
 }
 
 function setMeta(property: string, content: string) {
-  // Try og: / twitter: attributes first, then name=""
   let el =
     document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`) ??
     document.querySelector<HTMLMetaElement>(`meta[name="${property}"]`);
@@ -29,37 +28,64 @@ function setMeta(property: string, content: string) {
   el.setAttribute("content", content);
 }
 
-export function useMeta({ title, description, ogSlug, url, type = "website" }: MetaOptions) {
-  const { siteUrl, title: siteTitle, description: siteDesc } = SITE_CONFIG;
+function removeMeta(property: string) {
+  const el =
+    document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`) ??
+    document.querySelector<HTMLMetaElement>(`meta[name="${property}"]`);
+  el?.remove();
+}
+
+export function useMeta({
+  title,
+  description,
+  ogSlug,
+  type = "website",
+  publishedAt,
+  author,
+}: MetaOptions) {
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    const fullTitle = title ? `${title} — ${siteTitle}` : siteTitle;
-    const desc      = description ?? siteDesc;
-    const ogImage   = ogSlug
-      ? `${siteUrl}/og/${ogSlug}.svg`
-      : `${siteUrl}/og/home.svg`;
-    const canonical = url ?? siteUrl;
+    const fullTitle  = title ? `${title} — ${SITE.title}` : SITE.title;
+    const desc       = description ?? SITE.description;
+    const ogImage    = ogSlug ? `${SITE.url}/og/${ogSlug}.svg` : `${SITE.url}/og/home.svg`;
+    const canonical  = `${SITE.url}${pathname}`;
+    const postAuthor = author ?? SITE.author;
 
-    // Document title
     document.title = fullTitle;
 
-    // Standard meta
-    setMeta("description", desc);
+    // Standard
+    setMeta("description",        desc);
+    setMeta("author",             postAuthor);
+    setMeta("canonical",          canonical);
 
     // Open Graph
-    setMeta("og:title",       fullTitle);
-    setMeta("og:description", desc);
-    setMeta("og:image",       ogImage);
-    setMeta("og:image:width",  "1200");
-    setMeta("og:image:height", "630");
-    setMeta("og:url",         canonical);
-    setMeta("og:type",        type);
-    setMeta("og:site_name",   siteTitle);
+    setMeta("og:title",           fullTitle);
+    setMeta("og:description",     desc);
+    setMeta("og:image",           ogImage);
+    setMeta("og:image:width",     "1200");
+    setMeta("og:image:height",    "630");
+    setMeta("og:url",             canonical);
+    setMeta("og:type",            type);
+    setMeta("og:site_name",       SITE.title);
 
-    // Twitter / X cards
+    // Article-specific
+    if (type === "article" && publishedAt) {
+      setMeta("article:published_time", publishedAt);
+      setMeta("article:author",         postAuthor);
+    } else {
+      removeMeta("article:published_time");
+      removeMeta("article:author");
+    }
+
+    // Twitter / X
     setMeta("twitter:card",        "summary_large_image");
     setMeta("twitter:title",       fullTitle);
     setMeta("twitter:description", desc);
     setMeta("twitter:image",       ogImage);
-  }, [title, description, ogSlug, url, type, siteUrl, siteTitle, siteDesc]);
+    const twitterHandle = SITE.socials.twitter as string;
+    if (twitterHandle) {
+      setMeta("twitter:site", twitterHandle.replace("https://twitter.com/", "@"));
+    }
+  }, [title, description, ogSlug, type, publishedAt, author, pathname]);
 }

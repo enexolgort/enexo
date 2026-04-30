@@ -1,8 +1,11 @@
 import { Link, useParams } from "react-router-dom";
 import { getAllPosts, getAllTags } from "../utils/posts";
 import { PostCard } from "../components/PostCard";
+import { useMeta } from "../hooks/useMeta";
 
 export function TagsIndexPage() {
+  useMeta({ title: "Tags", description: "All topics across the blog." });
+
   const allPosts = getAllPosts();
   const tags = getAllTags();
 
@@ -30,6 +33,11 @@ export function TagsIndexPage() {
 export function TagPage() {
   const { tag } = useParams<{ tag: string }>();
   const posts = getAllPosts().filter((p) => p.frontmatter.tags?.includes(tag ?? ""));
+
+  useMeta({
+    title: `#${tag}`,
+    description: `${posts.length} post${posts.length !== 1 ? "s" : ""} tagged with "${tag}".`,
+  });
 
   return (
     <main className="blog-page">

@@ -15,6 +15,8 @@ export default function PostPage() {
     description: post.frontmatter.description || post.excerpt,
     ogSlug:      post.slug,
     type:        "article",
+    publishedAt: post.frontmatter.date,
+    author:      post.frontmatter.author,
   } : {});
 
   if (!post) return <Navigate to="/tech" replace />;

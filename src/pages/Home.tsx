@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getPostsByCategory } from "../utils/posts";
 import { useMeta } from "../hooks/useMeta";
+import { SITE } from "../site.config";
 
 export default function HomePage() {
   useMeta({ ogSlug: "home" });
@@ -86,9 +87,12 @@ export default function HomePage() {
             </div>
           </div>
 
+          {/* Social links — bottom right */}
           <div className="hp-social">
             <ul>
-              <li><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+              {SITE.socials.github && (
+                <li><a href={SITE.socials.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+              )}
               <li><Link to="/about">About</Link></li>
             </ul>
           </div>
