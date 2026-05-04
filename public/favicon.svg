@@ -30,18 +30,18 @@
   <circle cx="16" cy="26" r="1.2" class="dot"/>
 
   <!-- upper eyelid -->
-  <path d="M7,16 Q16,5 25,16" fill="none" class="lid1" stroke-width="1"/>
+  <path d="M7,16 Q16,5 25,16" fill="none" class="lid1" stroke-width="1" />
   <!-- lower eyelid -->
   <path d="M7,16 Q16,22 25,16" fill="none" class="lid2" stroke-width="0.7"/>
 
   <!-- iris -->
-  <circle cx="16" cy="13.5" r="5.5" fill="none" class="iris" stroke-width="1" opacity="0.7"/>
+  <circle cx="16" cy="15" r="5.5" fill="none" class="iris" stroke-width="1" opacity="0.7"/>
 
   <!-- pupil void -->
   <circle cx="16" cy="13.5" r="3" class="void"/>
 
   <!-- iris slit -->
-  <ellipse cx="16" cy="13.5" rx="1" ry="2.8" class="slit"/>
+  <ellipse cx="16" cy="15" rx="1" ry="2.8" class="slit"/>
 
   <!-- catchlight -->
   <circle cx="17.2" cy="12.2" r="0.8" class="hl" opacity="0.45"/>
