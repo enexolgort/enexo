@@ -21,8 +21,7 @@ The stack:
 - **React + TypeScript** — typed UI components
 - **front-matter** — parses YAML frontmatter from `.md` files
 - **react-markdown** + **rehype-highlight** — renders Markdown with syntax highlighting
-- **Fuse.js** — full-text fuzzy search
-
+ 
 Everything is file-based. A new post is a new `.md` file. That's it.
 
 ## What I write about
