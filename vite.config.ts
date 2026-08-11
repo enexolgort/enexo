@@ -3,7 +3,6 @@ import react from "@vitejs/plugin-react";
 import { ssgPlugin } from "./src/plugins/ssgPlugin";
 
 export default defineConfig({
-  base: "/enexo/",
   plugins: [
     react(),
     ssgPlugin(),
