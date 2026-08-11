@@ -40,18 +40,18 @@ Create a file in `pages/blog/` with frontmatter at the top:
 ```md
 ---
 title: My New Post
-date: 2026-04-21
+date: 2026-08-01
 tags: [typescript, react]
 description: A short summary.
 author: Your Name
 ---
 
-# Content starts here
+### Content starts here
 ```
 
 That's it. Save the file, the dev server hot-reloads, and your post is live.
 
-## Syntax highlighting
+### Syntax highlighting
 
 Code blocks are automatically highlighted. Here's a TypeScript example:
 
@@ -67,8 +67,17 @@ function getPostBySlug(slug: string): Post | undefined {
   return getAllPosts().find((p) => p.slug === slug);
 }
 ```
+### Custom directives
 
-## What's next
+Beyond standard Markdown, this blog supports a couple of custom `::name[...]` directives that get transformed at render time.
+
+**Comments** — anything wrapped in `::note[...]` is stripped out entirely and never reaches the page. Handy for TODOs or draft notes:
+
+**Workflow embeds** — `::workflow[id]` renders an interactive node-based preview of an automation workflow, pulled from a JSON file in `public/workflows/`. It understands both a simple hand-written format and raw n8n exports:
+
+Add `|height` to control the preview's height in pixels, e.g. `::workflow[order-processing|520]`.
+
+# What's next
 
 - RSS feed generation
 - Pagination for large archives

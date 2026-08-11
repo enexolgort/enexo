@@ -1,6 +1,6 @@
 ---
 title: "Beneath the City of Light: Exploring Paris’s Underground Culture"
-date: 2026-04-24
+date: 
 tags: ["Paris", "Catacombs", "Urban Exploration", "Underground Culture", "History", "Philosophy", "Subculture"]
 category: hidden-worlds
 description: "An exploration of Paris’s hidden underground world—from the historical origins of the catacombs to the secretive community of cataphiles, and the introspective experience of navigating darkness beneath the city."
