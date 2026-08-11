@@ -71,6 +71,8 @@ function getPostBySlug(slug: string): Post | undefined {
 
 Beyond standard Markdown, this blog supports a couple of custom `::name[...]` directives that get transformed at render time.
 
+**Images** - custom markdow to define an image size in pixel or percentage, you can also center it `![Image Caption](./path/to/image.svg Image caption | 400px | center")`
+
 **Comments** — anything wrapped in `::note[...]` is stripped out entirely and never reaches the page. Handy for TODOs or draft notes:
 
 **Workflow embeds** — `::workflow[id]` renders an interactive node-based preview of an automation workflow, pulled from a JSON file in `public/workflows/`. It understands both a simple hand-written format and raw n8n exports:

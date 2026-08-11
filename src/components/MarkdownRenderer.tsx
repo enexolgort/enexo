@@ -8,6 +8,7 @@ import remarkStripNotes from "../utils/remarkStripNotes";
 import remarkPreserveLinkSpaces from "../utils/remarkPreserveLinkSpaces";
 import remarkWorkflowEmbed from "../utils/remarkWorkflowEmbed";
 import { useState, useRef } from "react";
+import type React from "react";
 import { Lightbox } from "./Lightbox";
 import { WorkflowPreview } from "./WorkflowPreview";
 
@@ -69,17 +70,43 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         </div>
       );
     },
+    // Unwrap paragraphs that contain only an image — prevents <figure> inside <p>
+    p({ children, ...props }) {
+      const arr = Array.isArray(children) ? children : [children];
+      const hasOnlyImage = arr.length === 1 && arr[0] && typeof arr[0] === "object" && (arr[0] as React.ReactElement).type === "img";
+      if (hasOnlyImage) return <>{children}</>;
+      return <p {...props}>{children}</p>;
+    },
     img({ src, alt, title }) {
+      // Parse "Caption | 400px | center" syntax from title attribute
+      let caption = title;
+      let width: string | undefined;
+      let centered = false;
+
+      if (title?.includes(" | ")) {
+        const parts = title.split(" | ");
+        caption  = parts[0] || undefined;
+        width    = parts[1] || undefined;
+        centered = parts[2]?.trim() === "center";
+      }
+
       return (
-        <figure className="img-figure">
+        <figure
+          className="img-figure"
+          style={centered ? { textAlign: "center" } : undefined}
+        >
           <img
             src={src}
             alt={alt}
             className="img-zoomable"
-            onClick={() => setLightbox({ src: src ?? "", alt, caption: title })}
+            style={{
+              ...(width ? { width, maxWidth: "100%" } : {}),
+              ...(centered ? { margin: "0 auto", display: "block" } : {}),
+            }}
+            onClick={() => setLightbox({ src: src ?? "", alt, caption })}
             title="Click to enlarge"
           />
-          {title && <figcaption className="img-caption">{title}</figcaption>}
+          {caption && <figcaption className="img-caption">{caption}</figcaption>}
         </figure>
       );
     },
