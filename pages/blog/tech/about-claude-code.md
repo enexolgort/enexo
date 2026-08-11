@@ -3,7 +3,7 @@ title: "Claude code - A crash test"
 date: 2026-04-10
 tags: [AI]
 category: tech
-description: "What I learned from building a web app with Claude"
+description: "What I learned from building a web app with Claude."
 author: Enexo
 ---
 
@@ -11,9 +11,9 @@ author: Enexo
 
 Before getting into the process, here’s the project I used as a testbed.
 
-I built a **Spotify Favorite Dashboard**—a personal analytics app that pulls your Spotify data and turns it into a rich, explorable interface. It visualizes your favorite tracks, artists, genres, and listening habits across multiple dimensions: overview stats, library exploration, listening insights, and long-term timelines.
+I built a **Spotify Favorite Dashboard**—a personal analytics app that pulls your Spotify data and turns it into a rich, explorable interface. It visualizes your favorite tracks, artists, genres, and listening habits across multiple dimensions.
 
-👉 GitHub repo: https://github.com/ArtBalan/spotify-favorite-dashboard
+👉 GitHub repo: 
 
 The app is split into four main sections:
 
@@ -24,7 +24,7 @@ The app is split into four main sections:
 
 Under the hood, it connects to the Spotify API, fetches your liked tracks (and optionally playlists), and builds a local dataset that powers all these views.
 
-But the most important part isn’t what it does—it’s *how it was built*.
+But the most important part isn’t what it does, it’s *how it was built*.
 
 This project was intentionally “vibe coded” as a crash test for Claude Code (with a bit of ChatGPT). The goal wasn’t perfection or production readiness—it was to push an AI-assisted workflow as far as possible with minimal manual planning and see where it holds up… and where it falls apart.
 
@@ -32,44 +32,20 @@ This project was intentionally “vibe coded” as a crash test for Claude Code 
 
 ## The Setup: Treating AI Like a Teammate (Not a Tool)
 
-The biggest mindset shift was this: Claude Code works best when you stop treating it like autocomplete and start treating it like a junior-to-mid-level engineer with:
+The biggest mindset shift was this: Claude Code works best when you stop treating it like autocomplete and start treating it like a junior-to-mid-level engineer with exellent recall, strong pattern recognition. But inless you gave it context, it has no idea of  it. And a strong tendency to sound confident even when wrong.
 
-* excellent recall,
-* strong pattern recognition,
-* zero context unless you provide it,
-* and a tendency to sound confident even when wrong.
+Instead of throwing one-off prompts, I structured the process more like collaboration with clear task definitions and incremental goals (the project starts slow, and ramp up in feature as they are implemented ).
 
-Instead of throwing one-off prompts, I structured the process more like collaboration:
-
-* Clear task definitions
-* Incremental goals
-* Frequent corrections
-* Explicit constraints
-
-If you don’t do this, things drift *fast*.
+If you don’t do this, things drift *fast* as to much is tring to be made at the same time.
 
 ---
 
 ## Phase 1: Scoping and Architecture
 
-I started by outlining the app at a high level:
+I started by outlining the app at a high level : What problem it should solves, what are the core features, the target users.
+And defining a basic tech stack, in my case react typescript, vite, and ::note[How is the data stored] ?
 
-* What problem it solves
-* Core features
-* Target users
-* Basic tech stack
-
-Claude was surprisingly good at:
-
-* Suggesting reasonable architectures
-* Breaking features into components
-* Recommending libraries and patterns
-
-Where it struggled:
-
-* Overengineering too early
-* Suggesting tools that don’t quite fit the scale
-* Missing implicit product constraints
+Then Claude was surprisingly good at suggesting reasonable architectures, breaking down the features into components. But it struggled quite a bit, it started to overengineer the project too early,  suggesting tools that don’t quite fit the scale or simply missing implicit product constraints.
 
 **Lesson:** You still need to be the product owner. AI will happily design something impressive but misaligned.
 
@@ -79,22 +55,13 @@ Where it struggled:
 
 This is where things got interesting.
 
-Claude can generate a lot of code quickly—but speed introduces a new problem: **volume without coherence**.
+Claude can generate a lot of code quickly, but speed introduces a new problem: **volume without coherence**.
 
-Common patterns I saw:
-
-* Functions that *almost* connect properly
-* Inconsistent naming across files
-* Assumptions about state or data shape that weren’t true
-* Missing glue code between components
+I saw common patterns such as functions that *almost* connect properly or it was missing glue code between components. Made assumptions about state or data shape that weren’t true
 
 It’s not that the code is bad—it’s that it’s **locally correct but globally inconsistent**.
 
-What worked best:
-
-* Generating smaller chunks instead of entire systems
-* Constantly asking: “How does this connect to what already exists?”
-* Forcing it to reference previously written code
+What worked best was generating smaller chunks instead of entire systems ( subdivide for a better reign ::note[was it the real saying]), and forcing it to reference previously written code.
 
 ---
 
@@ -102,19 +69,14 @@ What worked best:
 
 This is the part no one shows in demos.
 
-Claude is very helpful in debugging—but only if you give it:
+When things go wrong, Claude is very helpful in debugging—but only if you give it the exact error messages, relevant code (not just snippets out of context, generaly entire file).
+::note[A clear description of expected vs actual behavior]
 
-* Exact error messages
-* Relevant code (not just snippets out of context)
-* A clear description of expected vs actual behavior
+Even then it often guesses instead of reasoning, tryning to solve issues in the wrong place. After a bit of back and forth without resolving the issue, Claude generaly backtrack and propose other solution, forgetting all the fixes it already tryied (and present in the code base). 
 
-Even then:
+Other thing to watch, is that it can propose fixes that introduce new issues, or it may “fix” symptoms rather than root causes (those are not issue if you keep an eye on the code base, but it was not the plan for this project). 
 
-* It sometimes guesses instead of reasoning
-* It can propose fixes that introduce new issues
-* It may “fix” symptoms rather than root causes
-
-But when it works, it’s fast—like having someone instantly scan your codebase for likely issues.
+But when it works, it’s fast, like having someone instantly scan your codebase for likely issues.
 
 **Key tactic:** Treat every suggestion as a hypothesis, not a solution.
 
@@ -124,30 +86,19 @@ But when it works, it’s fast—like having someone instantly scan your codebas
 
 Claude is surprisingly strong here.
 
-It helped with:
+I was quite surprised at how it created all the front end, juste prompte it a theme you would like and there it goes. Using Tailwind CSS making pages like nothing.
 
-* Improving UI structure
-* Suggesting better user flows
-* Cleaning up repetitive code
-* Refactoring for readability
+It helped with improving UI structure and suggesting better user flows. It helped create the right nav bar, organised the different info card in well defined pages.
 
-This is where it starts to feel less like a generator and more like a collaborator.
 
-However:
-
-* It tends to default to generic UX patterns
-* It lacks strong product intuition unless guided
-* It won’t challenge bad design decisions unless prompted
+However it won’t challenge bad design decisions unless prompted, and leave you with ugly looking/felling UI/UX.
 
 ---
 
 ## What Actually Slows You Down
 
-The bottleneck isn’t typing code anymore—it’s **thinking clearly enough to guide the AI**.
+The bottleneck isn’t typing code anymore, it’s **thinking clearly enough to guide the AI** and keep the current context in mind across long sessions. It's easy to leave Claude running and do some errends in between, forgetting where you leaved it. 
 
-The hardest parts were:
-
-* Keeping context consistent across long sessions
 * Preventing regressions when updating features
 * Avoiding “AI drift” where the codebase slowly loses coherence
 * Knowing when to stop prompting and just fix something manually
@@ -162,9 +113,7 @@ Despite the friction, some things are undeniably better:
 
 * Boilerplate is basically free
 * Documentation writes itself
-* Refactoring is low-effort
 * Exploring alternatives is instant
-* You can “unstick” yourself quickly
 
 It compresses the time between idea and iteration.
 

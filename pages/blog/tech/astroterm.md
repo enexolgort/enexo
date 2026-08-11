@@ -113,12 +113,6 @@ astroterm --city Tokyo --color --threshold 6.5
 
 Moon phases are rendered with precise calculations. You'll see the correct lunar phase for any date you specify. Combine with `--color` and the moon's position in the sky becomes immediately obvious.
 
-## Why C?
-
-Most terminal tools in this space are written in Python or Go. astroterm is written in C, which means the rendering loop is genuinely fast — it can sustain 64 fps at `--speed 10000` without breaking a sweat. The binary is small, there are no runtime dependencies to manage, and startup is instant.
-
-The source is on [GitHub](https://github.com/da-luce/astroterm) under the MIT license. The astronomical calculations follow Jean Meeus's *Astronomical Algorithms*, widely considered the standard reference for this kind of work.
-
 ## Practical uses
 
 - **Screensaver / ambient display** — pipe it into a tmux pane and leave it running

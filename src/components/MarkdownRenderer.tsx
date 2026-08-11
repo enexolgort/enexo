@@ -6,8 +6,10 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import type { Components } from "react-markdown";
 import remarkStripNotes from "../utils/remarkStripNotes";
 import remarkPreserveLinkSpaces from "../utils/remarkPreserveLinkSpaces";
+import remarkWorkflowEmbed from "../utils/remarkWorkflowEmbed";
 import { useState, useRef } from "react";
 import { Lightbox } from "./Lightbox";
+import { WorkflowPreview } from "./WorkflowPreview";
 
 interface MarkdownRendererProps {
   content: string;
@@ -90,13 +92,17 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         </div>
       );
     },
+    // @ts-expect-error -- custom element produced by remarkWorkflowEmbed, not part of react-markdown's built-in tag map
+    "workflow-embed": ({ "data-id": workflowId, "data-height": workflowHeight }) => (
+      <WorkflowPreview id={workflowId} height={workflowHeight ? Number(workflowHeight) : undefined} />
+    ),
   };
 
   return (
     <>
       <div className="markdown-body">
         <ReactMarkdown
-          remarkPlugins={[remarkGfm, remarkStripNotes, remarkPreserveLinkSpaces]}
+          remarkPlugins={[remarkGfm, remarkStripNotes, remarkPreserveLinkSpaces, remarkWorkflowEmbed]}
           rehypePlugins={[
             rehypeSlug,
             [rehypeAutolinkHeadings, { behavior: "wrap" }],
